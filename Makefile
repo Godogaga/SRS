@@ -18,15 +18,43 @@ endif
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-gh render site build release trigger watch status clean
+.PHONY: help install install-deps install-drawio install-gh render site build release trigger watch status clean
 
 help: ## Show available commands
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
 
-install: ## Install local requirements (draw.io Desktop + Xvfb for Debian, Fedora, Arch; brew on macOS)
+install: install-deps install-drawio ## Install local requirements (deps + draw.io Desktop)
+	@echo "==> Local rendering requirements ready (python3 stdlib only, no pip packages)"
+
+install-deps: ## Install Xvfb and draw.io shared-library dependencies for your distro
 	@set -e; command -v python3 >/dev/null 2>&1 || { echo "error: python3 is required"; exit 1; }; \
+	case "$$(uname -s)" in \
+	  Linux) \
+	    . /etc/os-release 2>/dev/null || true; \
+	    case "$$ID $$ID_LIKE" in \
+	      *arch*) \
+	        echo "==> Arch Linux ($$(uname -m)): installing Xvfb + draw.io libraries"; \
+	        $(SUDO) pacman -Syu --noconfirm \
+	          xorg-server-xvfb gtk3 nss nspr alsa-lib at-spi2-core \
+	          cairo pango libcups libxkbcommon libxcomposite libxdamage \
+	          libxfixes mesa libdrm libxshmfence ;; \
+	      *fedora*|*rhel*|*centos*) \
+	        echo "==> Fedora/RHEL ($$(uname -m)): installing Xvfb (RPM brings draw.io libs)"; \
+	        $(SUDO) dnf install -y xvfb ;; \
+	      *debian*|*ubuntu*) \
+	        echo "==> Debian/Ubuntu ($$(uname -m)): installing Xvfb (DEB brings draw.io libs)"; \
+	        $(SUDO) apt-get update; \
+	        $(SUDO) apt-get install -y xvfb ;; \
+	      *) echo "Unsupported Linux distro ($$ID); see https://github.com/jgraph/drawio-desktop/releases" >&2; exit 1 ;; \
+	    esac ;; \
+	  Darwin) echo "==> macOS: no extra system dependencies needed" ;; \
+	  *) echo "Unsupported OS; see https://github.com/jgraph/drawio-desktop/releases" >&2; exit 1 ;; \
+	esac
+
+install-drawio: ## Install draw.io Desktop if it is not on PATH (Arch uses AppImage)
+	@set -e; \
 	if command -v $(DRAWIO_BIN) >/dev/null 2>&1; then \
-	  echo "==> $(DRAWIO_BIN) already installed"; \
+	  echo "==> $(DRAWIO_BIN) already installed, skipping download"; \
 	else \
 	  case "$$(uname -s)" in \
 	    Linux) \
@@ -38,11 +66,6 @@ install: ## Install local requirements (draw.io Desktop + Xvfb for Debian, Fedor
 	      . /etc/os-release 2>/dev/null || true; \
 	      case "$$ID $$ID_LIKE" in \
 	        *arch*) \
-	          echo "==> Arch Linux ($$(uname -m)): installing draw.io dependencies + AppImage"; \
-	          $(SUDO) pacman -Syu --noconfirm \
-	            xorg-server-xvfb gtk3 nss nspr alsa-lib at-spi2-core \
-	            cairo pango libcups libxkbcommon libxcomposite libxdamage \
-	            libxfixes mesa libdrm libxshmfence; \
 	          BIN_DIR="$$HOME/.local/bin"; \
 	          mkdir -p "$$BIN_DIR"; \
 	          curl -fsSL -o "$$BIN_DIR/drawio.AppImage" "$$BASE/drawio-$${APPIMAGE_ARCH}-$(DRAWIO_VERSION).AppImage"; \
@@ -53,31 +76,19 @@ install: ## Install local requirements (draw.io Desktop + Xvfb for Debian, Fedor
 	          fi; \
 	          printf '#!/bin/sh\nexec "$$HOME/.local/bin/drawio.AppImage" %s $${DRAWIO_APPIMAGE_ARGS:-} "$$@"\n' "$$APPIMAGE_ARGS" > "$$BIN_DIR/drawio"; \
 	          chmod +x "$$BIN_DIR/drawio"; \
-	          echo "==> draw.io wrapper: $$BIN_DIR/drawio ($${APPIMAGE_ARGS:-FUSE})" ;; \
+	          echo "==> Installed $$BIN_DIR/drawio ($${APPIMAGE_ARGS:-FUSE})" ;; \
 	        *fedora*|*rhel*|*centos*) \
-	          echo "==> Fedora/RHEL ($$(uname -m)): installing xvfb + draw.io RPM"; \
-	          $(SUDO) dnf install -y xvfb; \
 	          curl -fsSL -o /tmp/drawio.rpm "$$BASE/drawio-$${RPM_ARCH}-$(DRAWIO_VERSION).rpm"; \
 	          $(SUDO) dnf install -y /tmp/drawio.rpm ;; \
 	        *debian*|*ubuntu*) \
-	          echo "==> Debian/Ubuntu ($$(uname -m)): installing xvfb + draw.io DEB"; \
-	          $(SUDO) apt-get update; \
-	          $(SUDO) apt-get install -y xvfb; \
 	          curl -fsSL -o /tmp/drawio.deb "$$BASE/drawio-$${DEB_ARCH}-$(DRAWIO_VERSION).deb"; \
 	          $(SUDO) apt-get install -y /tmp/drawio.deb ;; \
-	        *) \
-	          echo "Unsupported Linux distro ($$ID); install draw.io manually from https://github.com/jgraph/drawio-desktop/releases" >&2; \
-	          exit 1 ;; \
+	        *) echo "Unsupported Linux distro ($$ID)" >&2; exit 1 ;; \
 	      esac ;; \
-	    Darwin) \
-	      echo "==> Installing draw.io Desktop via Homebrew"; \
-	      brew install --cask drawio ;; \
-	    *) \
-	      echo "Unsupported OS; install draw.io Desktop manually from https://github.com/jgraph/drawio-desktop/releases" >&2; \
-	      exit 1 ;; \
+	    Darwin) brew install --cask drawio ;; \
+	    *) echo "Unsupported OS" >&2; exit 1 ;; \
 	  esac; \
 	fi
-	@echo "==> Local rendering requirements ready (python3 stdlib only, no pip packages)"
 
 install-gh: ## Install GitHub CLI (needed for release and trigger)
 	@set -e; if command -v $(GH) >/dev/null 2>&1; then \

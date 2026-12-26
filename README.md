@@ -85,7 +85,9 @@ All diagram labels are in Arabic; please keep the same terminology when updating
 
 ```bash
 make help        # عرض كل الأوامر
-make install     # تثبيت المتطلبات المحلية: Debian/Ubuntu (deb+xvfb)، Fedora/RHEL (rpm+xvfb)، Arch (AppImage+xorg-server-xvfb)، macOS (brew)
+make install     # تثبيت المتطلبات المحلية: الحزم المطلوبة + draw.io Desktop لكل توزيعة
+make install-deps    # تثبيت حزم Xvfb ومكتبات draw.io فقط (تُجرى دائمًا حتى لو كان draw.io مثبّتًا)
+make install-drawio  # تنزيل draw.io Desktop فقط إذا لم يكن موجودًا
 make install-gh  # تثبيت GitHub CLI (للإصدارات والتشغيل عن بُعد)
 make render      # تحويل كل .drawio إلى PNG / SVG / PDF في dist/
 make site        # بناء معرض Pages وقائمة الروابط (تشغل render أولًا)
