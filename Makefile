@@ -1,0 +1,85 @@
+DRAWIO_VERSION ?= 33.0.9
+REPO           ?= Godogaga/SRS
+WORKFLOW       ?= publish.yml
+GH             ?= gh
+DRAWIO_BIN     ?= drawio
+RENDER_OUT     ?= dist
+SUDO           := $(shell test "$$(id -u)" = 0 && echo "" || echo sudo)
+
+export DRAWIO_BIN RENDER_OUT
+ifdef PAGES_BASE_URL
+export PAGES_BASE_URL
+endif
+ifdef GITHUB_REPOSITORY
+export GITHUB_REPOSITORY
+endif
+
+.DEFAULT_GOAL := help
+
+.PHONY: help install install-gh render site build release trigger watch status clean
+
+help: ## Show available commands
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
+
+install: ## Install local requirements (draw.io Desktop + Xvfb on Linux)
+	@command -v python3 >/dev/null 2>&1 || { echo "error: python3 is required"; exit 1; }
+	@if command -v $(DRAWIO_BIN) >/dev/null 2>&1; then \
+	  echo "==> $(DRAWIO_BIN) already installed"; \
+	else \
+	  case "$$(uname -s)" in \
+	    Linux) \
+	      echo "==> Installing Xvfb and draw.io Desktop $(DRAWIO_VERSION)"; \
+	      $(SUDO) apt-get update; \
+	      $(SUDO) apt-get install -y xvfb; \
+	      curl -fsSL -o /tmp/drawio-$(DRAWIO_VERSION).deb \
+	        "https://github.com/jgraph/drawio-desktop/releases/download/v$(DRAWIO_VERSION)/drawio-amd64-$(DRAWIO_VERSION).deb"; \
+	      $(SUDO) apt-get install -y /tmp/drawio-$(DRAWIO_VERSION).deb ;; \
+	    Darwin) \
+	      echo "==> Installing draw.io Desktop via Homebrew"; \
+	      brew install --cask drawio ;; \
+	    *) \
+	      echo "Unsupported OS; install draw.io Desktop manually from https://github.com/jgraph/drawio-desktop/releases" >&2; \
+	      exit 1 ;; \
+	  esac; \
+	fi
+	@echo "==> Local rendering requirements ready (python3 stdlib only, no pip packages)"
+
+install-gh: ## Install GitHub CLI (needed for release and trigger)
+	@if command -v $(GH) >/dev/null 2>&1; then \
+	  echo "==> $(GH) already installed"; \
+	else \
+	  case "$$(uname -s)" in \
+	    Linux) $(SUDO) apt-get update && $(SUDO) apt-get install -y gh ;; \
+	    Darwin) brew install gh ;; \
+	    *) echo "Install gh manually from https://cli.github.com/" >&2; exit 1 ;; \
+	  esac; \
+	fi
+
+render: ## Render all .drawio diagrams to PNG, SVG and PDF in dist/
+	./scripts/render_drawio.sh
+
+site: render ## Build the GitHub Pages gallery and published URL list (dist/urls.md, site/)
+	./scripts/build_site.py
+
+build: site ## Local full build: render + site
+	@echo "==> Ready: dist/ and site/"
+
+release: build ## Create/update GitHub Release with everything (requires gh auth)
+	./scripts/publish_release.sh
+
+trigger: ## Trigger the remote GitHub Action (WATCH=1 to follow the run)
+	$(GH) workflow run $(WORKFLOW) --repo $(REPO)
+ifeq ($(WATCH),1)
+	@$(MAKE) --no-print-directory watch
+endif
+
+watch: ## Watch the latest run of the publishing workflow
+	@id=$$($(GH) run list --workflow $(WORKFLOW) --repo $(REPO) --limit 1 --json databaseId --jq '.[0].databaseId'); \
+	test -n "$$id" || { echo "no workflow runs found" >&2; exit 1; }; \
+	$(GH) run watch "$$id" --repo $(REPO) --exit-status
+
+status: ## List recent workflow runs
+	$(GH) run list --workflow $(WORKFLOW) --repo $(REPO) --limit 10
+
+clean: ## Remove generated dist/, site/ and release/ folders
+	rm -rf dist site release

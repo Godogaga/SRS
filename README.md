@@ -77,16 +77,27 @@ All diagram labels are in Arabic; please keep the same terminology when updating
 | `scripts/render_drawio.sh` | يحوّل كل ملف `.drawio` إلى `PNG` (بدقة 2x) و`SVG` و`PDF` داخل `dist/`، مع تضمين بيانات المخطط القابلة للتحرير داخل الملفات الناتجة. |
 | `scripts/build_site.py` | ينشئ موقع معرض `site/` لـ GitHub Pages، وقائمة الروابط `dist/urls.md` و`dist/urls.json` (روابط العرض في draw.io + روابط التنزيل). |
 | `scripts/publish_release.sh` | ينشئ أو يحدّث إصدار GitHub (`diagrams-latest` على `main`، أو اسم الوسم `v*`) ويرفع **كل شيء**: ملفات PNG/SVG/PDF، ملفات `.drawio`، `README.md`، `UseCaseDiagram.jpg`، `urls.md`/`urls.json`، وأرشيف `SRS-<tag>-everything.zip` يضم المستودع كاملًا مع المخرجات. |
+| `Makefile` | واجهة أوامر موحّدة لتثبيت المتطلبات محليًا، وتشغيل كل السكربتات، وتشغيل GitHub Action عن بُعد. |
 | `.github/workflows/publish.yml` | يعمل عند الدفع إلى `main` أو وسم `v*` أو التشغيل اليدوي: يثبّت draw.io Desktop، يولّد الصور وPDF، ينشر صفحات GitHub، ثم يرفع الإصدار. |
 | `.gitignore` | يستثني المخرجات المولّدة (`dist/`، `site/`، `release/`، `*.png`، `*.svg`، `*.pdf`) مع الإبقاء على `UseCaseDiagram.jpg` المتتبَّع. |
 
-**للاستخدام المحلي:** ثبّت [draw.io Desktop](https://github.com/jgraph/drawio-desktop/releases) (وعلى Linux ثبّت `xvfb`) ثم:
+### أوامر `make`
 
 ```bash
-./scripts/render_drawio.sh
-./scripts/build_site.py
-# لرفع إصدار GitHub (يتطلب gh مسجّل الدخول أو GH_TOKEN):
-./scripts/publish_release.sh
+make help        # عرض كل الأوامر
+make install     # تثبيت المتطلبات المحلية (draw.io Desktop + Xvfb على Linux، أو brew على macOS)
+make install-gh  # تثبيت GitHub CLI (للإصدارات والتشغيل عن بُعد)
+make render      # تحويل كل .drawio إلى PNG / SVG / PDF في dist/
+make site        # بناء معرض Pages وقائمة الروابط (تشغل render أولًا)
+make build       # render + site معًا
+make release     # بناء محلي + نشر إصدار GitHub (يتطلب gh مسجّل الدخول أو GH_TOKEN)
+make trigger     # تشغيل GitHub Action عن بُعد عبر gh workflow run
+make trigger WATCH=1   # تشغيله ومتابعة نتيجته حتى تنتهي
+make watch       # متابعة آخر تشغيل للـ workflow
+make status      # عرض آخر عمليات التشغيل
+make clean       # حذف dist/ وsite/ وrelease/
 ```
+
+يمكن تخصيص الإعدادات عبر المتغيرات، مثل `make install DRAWIO_VERSION=33.0.9` أو `make trigger REPO=Godogaga/SRS WORKFLOW=publish.yml`.
 
 > لإفعال معرض Pages: في إعدادات المستودع ← **Pages** ← اختر **GitHub Actions** كمصدر. يُرفع الإصدار تلقائيًا حتى لو لم تُفعّل Pages بعد.
