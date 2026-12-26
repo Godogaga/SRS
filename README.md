@@ -85,7 +85,7 @@ All diagram labels are in Arabic; please keep the same terminology when updating
 
 ```bash
 make help        # عرض كل الأوامر
-make install     # تثبيت المتطلبات المحلية (draw.io Desktop + Xvfb على Linux، أو brew على macOS)
+make install     # تثبيت المتطلبات المحلية: Debian/Ubuntu (deb+xvfb)، Fedora/RHEL (rpm+xvfb)، Arch (AppImage+xorg-server-xvfb)، macOS (brew)
 make install-gh  # تثبيت GitHub CLI (للإصدارات والتشغيل عن بُعد)
 make render      # تحويل كل .drawio إلى PNG / SVG / PDF في dist/
 make site        # بناء معرض Pages وقائمة الروابط (تشغل render أولًا)
@@ -99,5 +99,7 @@ make clean       # حذف dist/ وsite/ وrelease/
 ```
 
 يمكن تخصيص الإعدادات عبر المتغيرات، مثل `make install DRAWIO_VERSION=33.0.9` أو `make trigger REPO=Godogaga/SRS WORKFLOW=publish.yml`.
+
+> على **Arch Linux ARM64** يثبّت `make install` ملف `drawio-arm64-*.AppImage` في `~/.local/bin/drawio` ويضيف هذا المسار تلقائيًا إلى `PATH` داخل `make`. إذا ظهرت مشكلة في FUSE، شغّل العرض بـ `DRAWIO_APPIMAGE_ARGS=--appimage-extract-and-run make render`.
 
 > لإفعال معرض Pages: في إعدادات المستودع ← **Pages** ← اختر **GitHub Actions** كمصدر. يُرفع الإصدار تلقائيًا حتى لو لم تُفعّل Pages بعد.

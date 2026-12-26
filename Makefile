@@ -6,6 +6,8 @@ DRAWIO_BIN     ?= drawio
 RENDER_OUT     ?= dist
 SUDO           := $(shell test "$$(id -u)" = 0 && echo "" || echo sudo)
 
+# Installed AppImage wrapper on Arch Linux lives in ~/.local/bin.
+export PATH := $(HOME)/.local/bin:$(PATH)
 export DRAWIO_BIN RENDER_OUT
 ifdef PAGES_BASE_URL
 export PAGES_BASE_URL
@@ -21,19 +23,44 @@ endif
 help: ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
-install: ## Install local requirements (draw.io Desktop + Xvfb on Linux)
-	@command -v python3 >/dev/null 2>&1 || { echo "error: python3 is required"; exit 1; }
-	@if command -v $(DRAWIO_BIN) >/dev/null 2>&1; then \
+install: ## Install local requirements (draw.io Desktop + Xvfb for Debian, Fedora, Arch; brew on macOS)
+	@set -e; command -v python3 >/dev/null 2>&1 || { echo "error: python3 is required"; exit 1; }; \
+	if command -v $(DRAWIO_BIN) >/dev/null 2>&1; then \
 	  echo "==> $(DRAWIO_BIN) already installed"; \
 	else \
 	  case "$$(uname -s)" in \
 	    Linux) \
-	      echo "==> Installing Xvfb and draw.io Desktop $(DRAWIO_VERSION)"; \
-	      $(SUDO) apt-get update; \
-	      $(SUDO) apt-get install -y xvfb; \
-	      curl -fsSL -o /tmp/drawio-$(DRAWIO_VERSION).deb \
-	        "https://github.com/jgraph/drawio-desktop/releases/download/v$(DRAWIO_VERSION)/drawio-amd64-$(DRAWIO_VERSION).deb"; \
-	      $(SUDO) apt-get install -y /tmp/drawio-$(DRAWIO_VERSION).deb ;; \
+	      case "$$(uname -m)" in \
+	        aarch64|arm64) DEB_ARCH=arm64; APPIMAGE_ARCH=arm64; RPM_ARCH=aarch64 ;; \
+	        *)             DEB_ARCH=amd64; APPIMAGE_ARCH=x86_64; RPM_ARCH=x86_64 ;; \
+	      esac; \
+	      BASE="https://github.com/jgraph/drawio-desktop/releases/download/v$(DRAWIO_VERSION)"; \
+	      . /etc/os-release 2>/dev/null || true; \
+	      case "$$ID $$ID_LIKE" in \
+	        *arch*) \
+	          echo "==> Arch Linux ($$(uname -m)): installing xorg-server-xvfb + draw.io AppImage"; \
+	          $(SUDO) pacman -Syu --noconfirm xorg-server-xvfb; \
+	          BIN_DIR="$$HOME/.local/bin"; \
+	          mkdir -p "$$BIN_DIR"; \
+	          curl -fsSL -o "$$BIN_DIR/drawio.AppImage" "$$BASE/drawio-$${APPIMAGE_ARCH}-$(DRAWIO_VERSION).AppImage"; \
+	          chmod +x "$$BIN_DIR/drawio.AppImage"; \
+	          printf '#!/bin/sh\nexec "$$HOME/.local/bin/drawio.AppImage" $${DRAWIO_APPIMAGE_ARGS:-} "$$@"\n' > "$$BIN_DIR/drawio"; \
+	          chmod +x "$$BIN_DIR/drawio" ;; \
+	        *fedora*|*rhel*|*centos*) \
+	          echo "==> Fedora/RHEL ($$(uname -m)): installing xvfb + draw.io RPM"; \
+	          $(SUDO) dnf install -y xvfb; \
+	          curl -fsSL -o /tmp/drawio.rpm "$$BASE/drawio-$${RPM_ARCH}-$(DRAWIO_VERSION).rpm"; \
+	          $(SUDO) dnf install -y /tmp/drawio.rpm ;; \
+	        *debian*|*ubuntu*) \
+	          echo "==> Debian/Ubuntu ($$(uname -m)): installing xvfb + draw.io DEB"; \
+	          $(SUDO) apt-get update; \
+	          $(SUDO) apt-get install -y xvfb; \
+	          curl -fsSL -o /tmp/drawio.deb "$$BASE/drawio-$${DEB_ARCH}-$(DRAWIO_VERSION).deb"; \
+	          $(SUDO) apt-get install -y /tmp/drawio.deb ;; \
+	        *) \
+	          echo "Unsupported Linux distro ($$ID); install draw.io manually from https://github.com/jgraph/drawio-desktop/releases" >&2; \
+	          exit 1 ;; \
+	      esac ;; \
 	    Darwin) \
 	      echo "==> Installing draw.io Desktop via Homebrew"; \
 	      brew install --cask drawio ;; \
@@ -45,11 +72,18 @@ install: ## Install local requirements (draw.io Desktop + Xvfb on Linux)
 	@echo "==> Local rendering requirements ready (python3 stdlib only, no pip packages)"
 
 install-gh: ## Install GitHub CLI (needed for release and trigger)
-	@if command -v $(GH) >/dev/null 2>&1; then \
+	@set -e; if command -v $(GH) >/dev/null 2>&1; then \
 	  echo "==> $(GH) already installed"; \
 	else \
 	  case "$$(uname -s)" in \
-	    Linux) $(SUDO) apt-get update && $(SUDO) apt-get install -y gh ;; \
+	    Linux) \
+	      . /etc/os-release 2>/dev/null || true; \
+	      case "$$ID $$ID_LIKE" in \
+	        *arch*)    $(SUDO) pacman -Syu --noconfirm github-cli ;; \
+	        *fedora*|*rhel*|*centos*) $(SUDO) dnf install -y gh ;; \
+	        *debian*|*ubuntu*) $(SUDO) apt-get update && $(SUDO) apt-get install -y gh ;; \
+	        *) echo "Install gh manually from https://cli.github.com/" >&2; exit 1 ;; \
+	      esac ;; \
 	    Darwin) brew install gh ;; \
 	    *) echo "Install gh manually from https://cli.github.com/" >&2; exit 1 ;; \
 	  esac; \
