@@ -1,0 +1,20 @@
+# Generated diagram exports and publishing artifacts
+dist/
+site/
+release/
+
+# Rendered formats (source of truth is *.drawio and UseCaseDiagram.jpg)
+*.png
+*.svg
+*.pdf
+*.jpg
+*.jpeg
+*.zip
+
+# Keep the existing use-case image tracked
+!UseCaseDiagram.jpg
+
+# OS / editor leftovers
+.DS_Store
+Thumbs.db
+*.tmp
