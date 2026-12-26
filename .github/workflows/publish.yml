@@ -38,7 +38,7 @@ jobs:
           curl -fsSL -o /tmp/drawio.deb \
             "https://github.com/jgraph/drawio-desktop/releases/download/v${DRAWIO_VERSION}/drawio-amd64-${DRAWIO_VERSION}.deb"
           sudo apt-get install -y /tmp/drawio.deb
-          drawio --version
+          xvfb-run -a drawio --no-sandbox --disable-update --version
 
       - name: Render .drawio to PNG, SVG and PDF
         run: ./scripts/render_drawio.sh
