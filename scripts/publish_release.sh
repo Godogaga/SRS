@@ -57,17 +57,54 @@ print("- معرض المخططات (GitHub Pages): " + m["pages_url"])
   fi
 } > "$NOTES"
 
-# Upload every rendered file, every diagram source, README, static image, and the full ZIP.
-ASSETS=("$ZIP" "README.md")
-if [[ -f UseCaseDiagram.jpg ]]; then
-  ASSETS+=("UseCaseDiagram.jpg")
-fi
-while IFS= read -r -d '' f; do
-  ASSETS+=("$f")
-done < <(find dist -maxdepth 3 -type f -print0 2>/dev/null | sort -z)
-while IFS= read -r -d '' f; do
-  ASSETS+=("$f")
-done < <(find . -path './.git' -prune -o -path './dist' -prune -o -path './site' -prune -o -path './release' -prune -o -type f -name '*.drawio' -print0 | sort -z)
+# Stage every rendered file, diagram source, README, static image and the full ZIP.
+# GitHub's release upload API can mangle non-ASCII filenames (especially with spaces),
+# so assets are uploaded with ASCII-safe names and keep their Arabic display labels.
+STAGE="$OUT/assets"
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+{
+  printf '%s\0' "$ZIP" "README.md"
+  if [[ -f UseCaseDiagram.jpg ]]; then printf '%s\0' "UseCaseDiagram.jpg"; fi
+  find dist -maxdepth 3 -type f -print0 2>/dev/null || true
+  find . -path './.git' -prune -o -path './dist' -prune -o -path './site' -prune -o -path './release' -prune -o -type f -name '*.drawio' -print0
+} | sort -zu | python3 -c '
+import os, shutil, sys
+stage = sys.argv[1]
+mapping = {"الدفع الالكتروني": "electronic-payment", "تفصيل": "tafseel"}
+used = set()
+for raw in sys.stdin.buffer.read().split(b"\0"):
+    if not raw:
+        continue
+    src = raw.decode("utf-8", "surrogateescape")
+    base = os.path.basename(src)
+    stem, dot, ext = base.rpartition(".")
+    if not dot:
+        stem, ext = base, ""
+    ascii_stem = mapping.get(stem)
+    if not ascii_stem:
+        ascii_stem = "".join(c if c.isascii() and (c.isalnum() or c in "-_") else "_" for c in stem).strip("_") or "diagram"
+    suffix = ("." + ext) if ext else ""
+    name = ascii_stem + suffix
+    i = 2
+    while name in used:
+        name = f"{ascii_stem}-{i}" + suffix
+        i += 1
+    used.add(name)
+    dst = os.path.join(stage, name)
+    shutil.copy2(src, dst)
+    label = "" if base.isascii() else base
+    print(dst + "\t" + label)
+' "$STAGE" > "$OUT/assets.tsv"
+
+ASSETS=()
+while IFS=$'\t' read -r path label; do
+  if [[ -n "$label" ]]; then
+    ASSETS+=("$path#$label")
+  else
+    ASSETS+=("$path")
+  fi
+done < "$OUT/assets.tsv"
 
 TITLE="SRS Diagrams ($TAG)"
 if ! gh release view "$TAG" >/dev/null 2>&1; then
