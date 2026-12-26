@@ -70,11 +70,13 @@ while IFS= read -r -d '' f; do
 done < <(find . -path './.git' -prune -o -path './dist' -prune -o -path './site' -prune -o -path './release' -prune -o -type f -name '*.drawio' -print0 | sort -z)
 
 TITLE="SRS Diagrams ($TAG)"
-if gh release view "$TAG" >/dev/null 2>&1; then
-  echo "==> Updating existing release $TAG"
-  gh release upload "$TAG" "${ASSETS[@]}" --clobber
-else
+if ! gh release view "$TAG" >/dev/null 2>&1; then
   echo "==> Creating release $TAG"
-  gh release create "$TAG" "${ASSETS[@]}" --title "$TITLE" --notes-file "$NOTES"
+  gh release create "$TAG" --title "$TITLE" --notes-file "$NOTES"
+else
+  echo "==> Updating existing release $TAG"
+  gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES"
 fi
+echo "==> Uploading ${#ASSETS[@]} assets"
+gh release upload "$TAG" "${ASSETS[@]}" --clobber
 echo "Published ${#ASSETS[@]} assets to release $TAG"
