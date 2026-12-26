@@ -38,14 +38,22 @@ install: ## Install local requirements (draw.io Desktop + Xvfb for Debian, Fedor
 	      . /etc/os-release 2>/dev/null || true; \
 	      case "$$ID $$ID_LIKE" in \
 	        *arch*) \
-	          echo "==> Arch Linux ($$(uname -m)): installing xorg-server-xvfb + draw.io AppImage"; \
-	          $(SUDO) pacman -Syu --noconfirm xorg-server-xvfb; \
+	          echo "==> Arch Linux ($$(uname -m)): installing draw.io dependencies + AppImage"; \
+	          $(SUDO) pacman -Syu --noconfirm \
+	            xorg-server-xvfb gtk3 nss nspr alsa-lib at-spi2-core \
+	            cairo pango libcups libxkbcommon libxcomposite libxdamage \
+	            libxfixes mesa libdrm libxshmfence; \
 	          BIN_DIR="$$HOME/.local/bin"; \
 	          mkdir -p "$$BIN_DIR"; \
 	          curl -fsSL -o "$$BIN_DIR/drawio.AppImage" "$$BASE/drawio-$${APPIMAGE_ARCH}-$(DRAWIO_VERSION).AppImage"; \
 	          chmod +x "$$BIN_DIR/drawio.AppImage"; \
-	          printf '#!/bin/sh\nexec "$$HOME/.local/bin/drawio.AppImage" $${DRAWIO_APPIMAGE_ARGS:-} "$$@"\n' > "$$BIN_DIR/drawio"; \
-	          chmod +x "$$BIN_DIR/drawio" ;; \
+	          APPIMAGE_ARGS=""; \
+	          if [ -n "$${TERMUX_VERSION:-}" ] || ! { [ -e /dev/fuse ] && [ -w /dev/fuse ] && command -v fusermount >/dev/null 2>&1; }; then \
+	            APPIMAGE_ARGS="--appimage-extract-and-run"; \
+	          fi; \
+	          printf '#!/bin/sh\nexec "$$HOME/.local/bin/drawio.AppImage" %s $${DRAWIO_APPIMAGE_ARGS:-} "$$@"\n' "$$APPIMAGE_ARGS" > "$$BIN_DIR/drawio"; \
+	          chmod +x "$$BIN_DIR/drawio"; \
+	          echo "==> draw.io wrapper: $$BIN_DIR/drawio ($${APPIMAGE_ARGS:-FUSE})" ;; \
 	        *fedora*|*rhel*|*centos*) \
 	          echo "==> Fedora/RHEL ($$(uname -m)): installing xvfb + draw.io RPM"; \
 	          $(SUDO) dnf install -y xvfb; \

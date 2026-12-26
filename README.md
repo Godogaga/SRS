@@ -100,6 +100,6 @@ make clean       # حذف dist/ وsite/ وrelease/
 
 يمكن تخصيص الإعدادات عبر المتغيرات، مثل `make install DRAWIO_VERSION=33.0.9` أو `make trigger REPO=Godogaga/SRS WORKFLOW=publish.yml`.
 
-> على **Arch Linux ARM64** يثبّت `make install` ملف `drawio-arm64-*.AppImage` في `~/.local/bin/drawio` ويضيف هذا المسار تلقائيًا إلى `PATH` داخل `make`. إذا ظهرت مشكلة في FUSE، شغّل العرض بـ `DRAWIO_APPIMAGE_ARGS=--appimage-extract-and-run make render`.
+> على **Arch Linux ARM64** (بما في ذلك Termux + proot-distro) يثبّت `make install` حزم draw.io المطلوبة (`gtk3`، `nss`، `nspr`، `alsa-lib`، `at-spi2-core`، ... إلخ) وملف `drawio-arm64-*.AppImage` في `~/.local/bin/drawio`، ويضيف هذا المسار تلقائيًا إلى `PATH` داخل `make`. وعند تعذّر استخدام FUSE (كما في Termux/PRoot) يفعّل الغلاف `--appimage-extract-and-run` تلقائيًا؛ ويمكن فرضه يدويًا بـ `DRAWIO_APPIMAGE_ARGS=--appimage-extract-and-run make render`.
 
 > لإفعال معرض Pages: في إعدادات المستودع ← **Pages** ← اختر **GitHub Actions** كمصدر. يُرفع الإصدار تلقائيًا حتى لو لم تُفعّل Pages بعد.
