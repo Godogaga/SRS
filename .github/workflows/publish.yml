@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (default: diagrams-latest, or the pushed v* tag)'
+        description: 'Optional release tag (default: diagrams-YYYYMMDD-HHMMSS, or the pushed v* tag)'
         required: false
         default: ''
 

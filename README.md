@@ -7,7 +7,7 @@ https://docs.google.com/document/d/1LDUe_ncnxcZkQGERO5jH1Na-3qLiQbGUKqeaiOKMdJk/
 - معرض المخططات (GitHub Pages): https://godogaga.github.io/SRS/
 - الإصدارات والملفات الجاهزة (GitHub Releases): https://github.com/Godogaga/SRS/releases
 - 
-تُولَّد روابط العرض وملفات PNG / SVG / PDF تلقائيًا عند كل نشر، وتُرفع إلى معرض Pages وإلى أحدث إصدار على GitHub.
+تُولَّد روابط العرض وملفات PNG / SVG / PDF تلقائيًا عند كل نشر، وتُرفع إلى معرض Pages وإلى إصدار مؤرّخ جديد على GitHub (يبقى معرض Pages على أحدث نسخة، بينما تحتفظ Releases بنسخة لكل تشغيل).
 
 تم إنشاء ملفات `.drawio` باستخدام [draw.io / diagrams.net](https://app.diagrams.net/) ويمكن فتحها وتعديلها مباشرة في تطبيق سطح المكتب أو عبر المتصفح.
 
@@ -23,7 +23,7 @@ All diagram labels are in Arabic; please keep the same terminology when updating
 | --- | --- |
 | `scripts/render_drawio.sh` | يحوّل كل ملف `.drawio` إلى `PNG` (بدقة 2x) و`SVG` و`PDF` داخل `dist/`، مع تضمين بيانات المخطط القابلة للتحرير داخل الملفات الناتجة. |
 | `scripts/build_site.py` | ينشئ موقع معرض `site/` لـ GitHub Pages، وقائمة الروابط `dist/urls.md` و`dist/urls.json` (روابط العرض في draw.io + روابط التنزيل). |
-| `scripts/publish_release.sh` | ينشئ أو يحدّث إصدار GitHub (`diagrams-latest` على `main`، أو اسم الوسم `v*`) ويرفع **كل شيء**: ملفات PNG/SVG/PDF، ملفات `.drawio`، `README.md`، `UseCaseDiagram.jpg`، `urls.md`/`urls.json`، وأرشيف `SRS-<tag>-everything.zip` يضم المستودع كاملًا مع المخرجات. |
+| `scripts/publish_release.sh` | ينشئ **إصدارًا جديدًا** في كل تشغيل بوسم مؤرّخ `diagrams-YYYYMMDD-HHMMSS` (أو وسم `v*` عند دفع وسم، أو وسم مخصّص عبر `tag`) دون تعديل الإصدارات السابقة، ويرفع **كل شيء**: ملفات PNG/SVG/PDF، ملفات `.drawio`، `README.md`، `UseCaseDiagram.jpg`، `urls.md`/`urls.json`، وأرشيف `SRS-<tag>-everything.zip` يضم المستودع كاملًا مع المخرجات. |
 | `Makefile` | واجهة أوامر موحّدة لتثبيت المتطلبات محليًا، وتشغيل كل السكربتات، وتشغيل GitHub Action عن بُعد. |
 | `.github/workflows/publish.yml` | يعمل عند الدفع إلى `main` أو وسم `v*` أو التشغيل اليدوي: يثبّت draw.io Desktop، يولّد الصور وPDF، ينشر صفحات GitHub، ثم يرفع الإصدار. |
 | `.gitignore` | يستثني المخرجات المولّدة (`dist/`، `site/`، `release/`، `*.png`، `*.svg`، `*.pdf`) مع الإبقاء على `UseCaseDiagram.jpg` المتتبَّع. |

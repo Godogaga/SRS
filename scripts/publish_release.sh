@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Create or update a GitHub Release containing every rendered format,
+# Create a NEW timestamped GitHub Release containing every rendered format,
 # every diagram source, and a ZIP with the whole repository + generated site.
+# Existing releases are never modified.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,10 +12,20 @@ if ! command -v gh >/dev/null 2>&1; then
   exit 1
 fi
 
-if [[ "${GITHUB_REF_TYPE:-}" == "tag" && -n "${GITHUB_REF_NAME:-}" ]]; then
-  TAG="${1:-$GITHUB_REF_NAME}"
+# Explicit $1 wins; pushed v* tags keep their name; otherwise generate a unique
+# UTC date+time tag so every trigger creates a fresh release.
+if [[ -n "${1:-}" ]]; then
+  TAG="$1"
+elif [[ "${GITHUB_REF_TYPE:-}" == "tag" && -n "${GITHUB_REF_NAME:-}" ]]; then
+  TAG="$GITHUB_REF_NAME"
 else
-  TAG="${1:-diagrams-latest}"
+  BASE_TAG="diagrams-$(date -u +%Y%m%d-%H%M%S)"
+  TAG="$BASE_TAG"
+  n=2
+  while gh release view "$TAG" >/dev/null 2>&1 || git rev-parse --verify "refs/tags/$TAG" >/dev/null 2>&1; do
+    TAG="${BASE_TAG}-$n"
+    n=$((n + 1))
+  done
 fi
 
 OUT="$ROOT/release"
@@ -107,13 +118,8 @@ while IFS=$'\t' read -r path label; do
 done < "$OUT/assets.tsv"
 
 TITLE="SRS Diagrams ($TAG)"
-if ! gh release view "$TAG" >/dev/null 2>&1; then
-  echo "==> Creating release $TAG"
-  gh release create "$TAG" --title "$TITLE" --notes-file "$NOTES"
-else
-  echo "==> Updating existing release $TAG"
-  gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES"
-fi
+echo "==> Creating new release $TAG"
+gh release create "$TAG" --title "$TITLE" --notes-file "$NOTES"
 echo "==> Uploading ${#ASSETS[@]} assets"
-gh release upload "$TAG" "${ASSETS[@]}" --clobber
+gh release upload "$TAG" "${ASSETS[@]}"
 echo "Published ${#ASSETS[@]} assets to release $TAG"
