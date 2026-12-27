@@ -48,25 +48,74 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.write(p, arcname=p)
 ' "$TAG" "$ZIP"
 
-# Release notes: Google Doc, Pages gallery, and per-diagram draw.io links.
+# Release notes: one line per diagram (name + draw.io edit link), then changelog.md link.
+# changelog.md itself lists the current changes and is attached to this release.
 NOTES="$OUT/NOTES.md"
-{
-  echo "## SRS — نظام إدارة محل قطع الغيار"
-  echo
-  echo "- وثيقة SRS (Google Docs): https://docs.google.com/document/d/1LDUe_ncnxcZkQGERO5jH1Na-3qLiQbGUKqeaiOKMdJk/edit?usp=sharing"
-  if [[ -f dist/urls.json ]]; then
-    python3 -c '
+CHANGELOG="$OUT/changelog.md"
+PREV_TAG="$(gh release list --limit 1 --json tagName --jq '.[0].tagName // empty' 2>/dev/null || true)"
+REPO_SLUG="${GITHUB_REPOSITORY:-Godogaga/SRS}"
+python3 - "$REPO_SLUG" "$TAG" "$PREV_TAG" "$NOTES" "$CHANGELOG" <<'PY'
 import json
-m = json.load(open("dist/urls.json", encoding="utf-8"))
-print("- معرض المخططات (GitHub Pages): " + m["pages_url"])
-'
-  fi
-  echo "- الأرشيف الكامل (المستودع + الصور + PDF + موقع النشر): \`$(basename "$ZIP")\`"
-  echo
-  if [[ -f dist/urls.md ]]; then
-    cat dist/urls.md
-  fi
-} > "$NOTES"
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import quote
+
+repo, tag, prev_tag, notes_path, changelog_path = sys.argv[1:6]
+raw_base = f"https://raw.githubusercontent.com/{repo}/main"
+
+edit_urls = {}
+urls_file = Path("dist/urls.json")
+if urls_file.is_file():
+    data = json.loads(urls_file.read_text(encoding="utf-8"))
+    edit_urls = {d["file"]: d["view_url"] for d in data.get("diagrams", [])}
+
+diagrams = sorted(
+    p for p in Path(".").rglob("*.drawio")
+    if not any(part in {".git", "dist", "site", "release"} for part in p.parts)
+)
+notes = ["## SRS Diagrams", ""]
+for p in diagrams:
+    url = edit_urls.get(p.name)
+    if not url:
+        raw = f"{raw_base}/{p.as_posix()}"
+        url = (
+            "https://app.diagrams.net/?chrome=0&lightbox=1&nav=1&edit=_blank"
+            f"&title={quote(p.name)}#U{quote(raw, safe='')}"
+        )
+    notes.append(f"- {p.name} — [Edit in draw.io]({url})")
+notes.extend([
+    "",
+    f"[Changelog](https://github.com/{repo}/releases/download/{quote(tag, safe='')}/changelog.md)",
+    "",
+])
+Path(notes_path).write_text("\n".join(notes), encoding="utf-8")
+
+cl = [
+    f"# Changelog — {tag}",
+    "",
+    f"Generated (UTC): {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')}",
+    "",
+]
+if prev_tag:
+    has_tag = subprocess.run(
+        ["git", "rev-parse", "--verify", f"refs/tags/{prev_tag}"],
+        capture_output=True, check=False,
+    ).returncode == 0
+    if not has_tag:
+        subprocess.run(["git", "fetch", "--tags", "--quiet", "origin"], check=False)
+    log = subprocess.run(
+        ["git", "log", "--oneline", f"{prev_tag}..HEAD"],
+        capture_output=True, text=True, check=False,
+    ).stdout.strip()
+    cl.append(f"## Changes since {prev_tag}")
+else:
+    log = ""
+    cl.append("## Changes")
+cl.extend([log if log else "- No new commits.", ""])
+Path(changelog_path).write_text("\n".join(cl), encoding="utf-8")
+PY
 
 # Stage every rendered file, diagram source, README, static image and the full ZIP.
 # GitHub's release upload API can mangle non-ASCII filenames (especially with spaces),
@@ -75,7 +124,7 @@ STAGE="$OUT/assets"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 {
-  printf '%s\0' "$ZIP" "README.md"
+  printf '%s\0' "$ZIP" "$CHANGELOG" "README.md"
   if [[ -f UseCaseDiagram.jpg ]]; then printf '%s\0' "UseCaseDiagram.jpg"; fi
   find dist -maxdepth 3 -type f -print0 2>/dev/null || true
   find . -path './.git' -prune -o -path './dist' -prune -o -path './site' -prune -o -path './release' -prune -o -type f -name '*.drawio' -print0
