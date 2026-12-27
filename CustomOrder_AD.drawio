@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Page-1" id="xmN7uLI0MOgpE4OSZJYF">
-    <mxGraphModel dx="904" dy="540" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1887" dy="1128" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -155,13 +155,8 @@
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-46" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-45" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-49" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-48" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="460" y="1140" />
-              <mxPoint x="460" y="1140" />
-            </Array>
-          </mxGeometry>
+        <mxCell id="9N4nC65NTiXpPe8WBvTZ-119" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-118" value="">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-43" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="" vertex="1">
           <mxGeometry height="80" width="80" x="420" y="990" as="geometry" />
@@ -172,40 +167,18 @@
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-45" parent="1" style="whiteSpace=wrap;html=1;" value="اشعار بفشل الدفع&lt;br&gt;جالة الطلب فاشل" vertex="1">
           <mxGeometry height="60" width="120" x="200" y="1000" as="geometry" />
         </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-53" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-54">
+        <mxCell id="9N4nC65NTiXpPe8WBvTZ-53" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="260" y="1180" />
-              <mxPoint x="260" y="1180" />
+              <mxPoint x="259.5" y="1230" />
+              <mxPoint x="259.5" y="1230" />
             </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-56" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-55" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="460" y="1170" />
-              <mxPoint x="460" y="1170" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-57" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-55" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="460" y="1180" />
-              <mxPoint x="460" y="1180" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-58" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-59">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="690" y="1180" />
-              <mxPoint x="690" y="1180" />
-            </Array>
+            <mxPoint x="259.5" y="1250" as="sourcePoint" />
+            <mxPoint x="259.5" y="1340" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-48" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
-          <mxGeometry height="30" width="610" x="170" y="1130" as="geometry" />
+          <mxGeometry height="30" width="610" x="170" y="1220" as="geometry" />
         </mxCell>
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-52" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-39" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -213,28 +186,11 @@
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-50" parent="1" style="whiteSpace=wrap;html=1;" value="حالة الطلب معلق" vertex="1">
           <mxGeometry height="60" width="120" x="200" y="690" as="geometry" />
         </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-54" parent="1" style="whiteSpace=wrap;html=1;" value="حالة الطلب &lt;br&gt;قيد التحضير" vertex="1">
-          <mxGeometry height="60" width="120" x="200" y="1220" as="geometry" />
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-55" parent="1" style="whiteSpace=wrap;html=1;" value="تعديل حالة المخزون&lt;br&gt;تثبيت الطلب" vertex="1">
-          <mxGeometry height="60" width="120" x="400" y="1230" as="geometry" />
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-61" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-60" value="">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="9N4nC65NTiXpPe8WBvTZ-54" parent="1" style="whiteSpace=wrap;html=1;" value="اشعار بحالة الطلب &lt;br&gt;قيد التحضير" vertex="1">
+          <mxGeometry height="60" width="120" x="200" y="1340" as="geometry" />
         </mxCell>
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-59" parent="1" style="whiteSpace=wrap;html=1;" value="بدا العمل على الطلب" vertex="1">
-          <mxGeometry height="60" width="120" x="630" y="1220" as="geometry" />
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-63" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-60" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-62" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="690" y="1440" />
-              <mxPoint x="690" y="1440" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-60" parent="1" style="whiteSpace=wrap;html=1;" value="تسجيل الرقم التسلسلي للقطعة" vertex="1">
-          <mxGeometry height="60" width="120" x="630" y="1320" as="geometry" />
+          <mxGeometry height="60" width="120" x="630" y="1350" as="geometry" />
         </mxCell>
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-67" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-62" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-66" value="">
           <mxGeometry relative="1" as="geometry">
@@ -246,24 +202,6 @@
         </mxCell>
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-62" parent="1" style="whiteSpace=wrap;html=1;" value="" vertex="1">
           <mxGeometry height="30" width="610" x="170" y="1470" as="geometry" />
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-64" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-62">
-          <mxGeometry relative="1" x="-0.02" as="geometry">
-            <Array as="points">
-              <mxPoint x="460" y="1470" />
-            </Array>
-            <mxPoint x="460" y="1270" as="sourcePoint" />
-            <mxPoint x="475.2500000000002" y="1450.0600000000002" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="9N4nC65NTiXpPe8WBvTZ-65" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.173;entryY=-0.075;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="265.5" y="1280" />
-            </Array>
-            <mxPoint x="250" y="1280" as="sourcePoint" />
-            <mxPoint x="265.53" y="1467.75" as="targetPoint" />
-          </mxGeometry>
         </mxCell>
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-69" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-66" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-68" value="">
           <mxGeometry relative="1" as="geometry" />
@@ -397,6 +335,33 @@
         </mxCell>
         <mxCell id="9N4nC65NTiXpPe8WBvTZ-116" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="نجاح" vertex="1">
           <mxGeometry height="30" width="60" x="490" y="1910" as="geometry" />
+        </mxCell>
+        <mxCell id="9N4nC65NTiXpPe8WBvTZ-120" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-118" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-48" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="1210" />
+              <mxPoint x="460" y="1210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9N4nC65NTiXpPe8WBvTZ-118" parent="1" style="whiteSpace=wrap;html=1;" value="تعديل حالة المخزون&lt;br&gt;تثبيت الطلب" vertex="1">
+          <mxGeometry height="60" width="120" x="400" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="9N4nC65NTiXpPe8WBvTZ-121" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-54" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="1466.91" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9N4nC65NTiXpPe8WBvTZ-122" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.852;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-62">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9N4nC65NTiXpPe8WBvTZ-123" edge="1" parent="1" source="9N4nC65NTiXpPe8WBvTZ-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.543;entryY=0.066;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;" target="9N4nC65NTiXpPe8WBvTZ-59">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="695.16" y="1280" />
+              <mxPoint x="695.16" y="1280" />
+            </Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
