@@ -14,6 +14,9 @@ release/
 # Keep the existing use-case image tracked
 !UseCaseDiagram.jpg
 
+# Backup Files Drawio
+.*.bkp
+
 # OS / editor leftovers
 .DS_Store
 Thumbs.db
